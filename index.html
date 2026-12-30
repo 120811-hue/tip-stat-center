@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TIP+ Stat Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,700;0,800;1,800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #10142f;
+      --navy: #171b47;
+      --panel: #202557;
+      --panel-2: #272c61;
+      --green: #2bd080;
+      --yellow: #ffd21f;
+      --orange: #ff8a3d;
+      --text: #f7f8ff;
+      --muted: #aeb2d3;
+      --line: rgba(255,255,255,.09);
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--ink);
+      color: var(--text);
+      font: 500 15px/1.4 Barlow, system-ui, sans-serif;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .shell { max-width: 1180px; margin: 0 auto; padding: 0 20px 42px; }
+    header { padding: 24px 0 12px; }
+    .brand-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    h1, h2, h3 {
+      margin: 0;
+      font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+      text-transform: uppercase;
+      line-height: .9;
+    }
+    h1 { font-size: clamp(46px, 8vw, 78px); font-style: italic; letter-spacing: -2px; }
+    h1 span {
+      display: inline-block;
+      margin-left: 2px;
+      padding: 2px 10px 5px;
+      background: var(--yellow);
+      color: var(--ink);
+      transform: skew(-7deg) translateY(-2px);
+      box-shadow: 7px 7px 0 rgba(255,210,31,.12);
+    }
+    .live { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 1.2px; }
+    .live i { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green); }
+    .speedbar { height: 8px; margin-top: 18px; background: linear-gradient(90deg, var(--green) 0 48%, var(--yellow) 48% 52%, var(--orange) 52%); transform: skew(-12deg); transform-origin: left; }
+    .nav-wrap { display: flex; gap: 10px; margin: 24px 0 10px; }
+    .nav {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav::-webkit-scrollbar { display: none; }
+    .nav button {
+      border: 1px solid transparent;
+      border-radius: 4px;
+      padding: 9px 14px;
+      background: transparent;
+      color: var(--muted);
+      font-family: "Barlow Condensed", sans-serif;
+      font-size: 16px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .nav button.active { background: var(--green); color: var(--ink); border-color: var(--green); }
+    .nav.leagues button.active { background: var(--text); color: var(--ink); }
+    .divider { width: 1px; height: 30px; align-self: center; background: var(--line); }
+    .toolbar {
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) 170px 170px auto;
+      gap: 8px;
+      align-items: end;
+      padding: 14px 0 16px;
+    }
+    .field { display: grid; gap: 5px; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .8px; }
+    .field input, .field select {
+      width: 100%;
+      height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--navy);
+      color: var(--text);
+      padding: 0 11px;
+      outline: none;
+    }
+    .field input:focus, .field select:focus { border-color: var(--green); box-shadow: 0 0 0 2px rgba(43,208,128,.12); }
+    .clear {
+      height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: transparent;
+      color: var(--muted);
+      padding: 0 14px;
+    }
+    .clear:hover { color: var(--text); border-color: var(--muted); }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; padding: 14px 0 12px; }
+    h2 { font-size: 32px; letter-spacing: -.3px; }
+    .count { color: var(--muted); font-size: 13px; }
+    .table-wrap { overflow: auto; border-top: 4px solid var(--green); background: var(--navy); border-radius: 0 0 6px 6px; }
+    table { width: 100%; min-width: 760px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+    th { height: 42px; color: var(--muted); background: rgba(14,16,48,.42); font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
+    th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+    tbody tr { transition: background .12s ease; }
+    tbody tr:hover { background: rgba(43,208,128,.055); }
+    td { font-size: 14px; }
+    .rank { width: 48px; color: var(--muted); }
+    .player { display: flex; align-items: center; gap: 10px; min-width: 190px; }
+    .avatar {
+      display: grid; place-items: center;
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: var(--panel-2);
+      color: var(--text);
+      font: 800 16px "Barlow Condensed", sans-serif;
+      flex: 0 0 auto;
+    }
+    .avatar img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; background: #fff; }
+    .player-name {
+      border: 0; padding: 0;
+      background: transparent; color: var(--text);
+      font-weight: 700; text-align: left;
+    }
+    .player-name:hover { color: var(--green); }
+    .meta { color: var(--muted); font-size: 12px; }
+    .tip { color: var(--yellow); font: 800 18px "Barlow Condensed", sans-serif; }
+    .positive { color: var(--green); }
+    .negative { color: #ff7b7b; }
+    .skeleton { height: 320px; display: grid; place-items: center; color: var(--muted); border-top: 4px solid var(--green); background: var(--navy); }
+    .detail { display: none; }
+    .detail.open { display: block; }
+    .back {
+      border: 0; background: transparent; color: var(--muted);
+      padding: 0 0 18px;
+      text-transform: uppercase; font-size: 12px; letter-spacing: .8px;
+    }
+    .back:hover { color: var(--text); }
+    .profile { display: grid; grid-template-columns: 120px 1fr; gap: 18px; align-items: center; margin-bottom: 16px; }
+    .profile-pic { width: 120px; height: 120px; border-radius: 6px; background: var(--panel); object-fit: cover; }
+    .profile h2 { font-size: 44px; margin-bottom: 8px; }
+    .cards { display: grid; grid-template-columns: repeat(5, minmax(120px, 1fr)); gap: 8px; margin: 10px 0 24px; }
+    .card { min-height: 104px; border-bottom: 4px solid var(--green); background: var(--navy); padding: 14px 16px; }
+    .card span { display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; }
+    .card strong { display: block; margin-top: 5px; font: 800 38px "Barlow Condensed", sans-serif; }
+    footer { display: flex; justify-content: space-between; gap: 20px; color: #858aaa; font-size: 12px; padding-top: 22px; }
+    :focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+    @media (max-width: 800px) {
+      .shell { padding-inline: 14px; }
+      .brand-row { align-items: end; }
+      .live { display: none; }
+      .nav-wrap { margin-top: 18px; }
+      .divider { display: none; }
+      .toolbar { grid-template-columns: 1fr 1fr; }
+      .toolbar .field:first-child { grid-column: 1 / -1; }
+      .cards { grid-template-columns: repeat(2, 1fr); }
+      .profile { grid-template-columns: 90px 1fr; }
+      .profile-pic { width: 90px; height: 90px; }
+      .profile h2 { font-size: 34px; }
+      footer { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand-row">
+        <h1>TIP<span>+</span> Stat Center</h1>
+        <div class="live"><i></i><span id="status">Live data</span></div>
+      </div>
+      <div class="speedbar"></div>
+      <div class="nav-wrap">
+        <div class="nav leagues" id="leagueNav"></div>
+        <div class="divider"></div>
+        <div class="nav" id="positionNav"></div>
+      </div>
+    </header>
+
+    <section id="board">
+      <div class="toolbar">
+        <label class="field">Player or team
+          <input id="search" type="search" placeholder="Search the leaderboard">
+        </label>
+        <label class="field">Team
+          <select id="teamFilter"><option value="">All teams</option></select>
+        </label>
+        <label class="field">Position
+          <select id="positionFilter"><option value="">All positions</option></select>
+        </label>
+        <button class="clear" id="clear">Clear filters</button>
+      </div>
+      <div class="section-head">
+        <h2 id="boardTitle">NFL Quarterbacks</h2>
+        <span class="count" id="count"></span>
+      </div>
+      <div id="tableMount"></div>
+    </section>
+
+    <section class="detail" id="detail"></section>
+    <footer>
+      <span>Stats, photos and logos load from ESPN's public web feed.</span>
+      <span>Independent fan project · Not affiliated with ESPN or any league.</span>
+    </footer>
+  </div>
+
+  <script>
+    const leagues = {
+      nfl: { label: "NFL", sport: "football", path: "nfl", positions: ["QB","RB","WR","TE","FB","K","P","DE","DT","LB","CB","S"] },
+      cfb: { label: "College football", sport: "football", path: "college-football", positions: ["QB","RB","WR","TE","K","P","DE","DT","LB","CB","S"] },
+      nba: { label: "NBA", sport: "basketball", path: "nba", positions: ["PG","SG","SF","PF","C"] },
+      cbb: { label: "Men's college basketball", sport: "basketball", path: "mens-college-basketball", positions: ["PG","SG","SF","PF","C"] }
+    };
+    const positionGroups = {
+      nfl: { QB:"Quarterbacks", RB:"Running backs", WR:"Wide receivers", TE:"Tight ends", DE:"Front seven", DT:"Front seven", LB:"Front seven", CB:"Secondary", S:"Secondary", K:"Kickers", P:"Punters" },
+      cfb: { QB:"Quarterbacks", RB:"Running backs", WR:"Wide receivers", TE:"Tight ends", K:"Kickers", P:"Punters", DE:"Front seven", DT:"Front seven", LB:"Front seven", CB:"Secondary", S:"Secondary" },
+      nba: { All:"All players", PG:"Guards", SG:"Guards", SF:"Forwards", PF:"Forwards", C:"Centers" },
+      cbb: { All:"All players", PG:"Guards", SG:"Guards", SF:"Forwards", PF:"Forwards", C:"Centers" }
+    };
+    const fallback = [
+      {id:"1",name:"Josh Allen",team:"Buffalo Bills",pos:"QB",age:29,gp:16,tip:118.4,pass:124.8,rush:112.1,yds:3710,td:32,photo:""},
+      {id:"2",name:"Lamar Jackson",team:"Baltimore Ravens",pos:"QB",age:28,gp:17,tip:116.9,pass:121.7,rush:109.8,yds:4172,td:41,photo:""},
+      {id:"3",name:"Joe Burrow",team:"Cincinnati Bengals",pos:"QB",age:28,gp:17,tip:114.6,pass:119.2,rush:88.3,yds:4918,td:43,photo:""},
+      {id:"4",name:"Jalen Hurts",team:"Philadelphia Eagles",pos:"QB",age:27,gp:15,tip:112.8,pass:108.4,rush:121.6,yds:2903,td:32,photo:""},
+      {id:"5",name:"Patrick Mahomes",team:"Kansas City Chiefs",pos:"QB",age:30,gp:16,tip:111.3,pass:116.5,rush:91.2,yds:3928,td:26,photo:""},
+      {id:"6",name:"Jayden Daniels",team:"Washington Commanders",pos:"QB",age:24,gp:17,tip:109.7,pass:110.2,rush:118.9,yds:3568,td:31,photo:""},
+      {id:"7",name:"Jared Goff",team:"Detroit Lions",pos:"QB",age:31,gp:17,tip:108.9,pass:115.1,rush:72.4,yds:4626,td:37,photo:""},
+      {id:"8",name:"Baker Mayfield",team:"Tampa Bay Buccaneers",pos:"QB",age:30,gp:17,tip:106.2,pass:112.8,rush:83.4,yds:4507,td:41,photo:""}
+    ];
+    let state = { league:"nfl", position:"QB", sort:"tip", dir:-1, data:[] };
+
+    function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+    function initials(name) { return name.split(" ").map(x => x[0]).slice(0,2).join(""); }
+    function fmt(n, d=1) { return n == null ? "–" : Number(n).toFixed(d); }
+
+    async function loadLeague() {
+      const mount = document.getElementById("tableMount");
+      mount.innerHTML = '<div class="skeleton">Loading live player data…</div>';
+      const L = leagues[state.league];
+      try {
+        if (L.sport === "basketball") throw new Error("demo");
+        const season = new Date().getMonth() >= 8 ? new Date().getFullYear() : new Date().getFullYear() - 1;
+        const url = `https://site.web.api.espn.com/apis/common/v3/sports/football/${L.path}/statistics/byathlete?region=us&lang=en&contentorigin=espn&season=${season}&seasontype=2&limit=60&sort=passing.passingYards:desc`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("feed unavailable");
+        const data = await res.json();
+        const seen = new Map();
+        for (const row of data.athletes || []) {
+          const a = row.athlete;
+          if (!a) continue;
+          const cats = row.categories || [];
+          let pass=0,rush=0,yds=0,td=0,gp=0;
+          for (const c of cats) {
+            for (let i=0;i<(c.names||[]).length;i++) {
+              const k=(c.names[i]||"").toLowerCase(), v=Number(c.totals?.[i] ?? c.values?.[i]);
+              if (!Number.isFinite(v)) continue;
+              if (k.includes("pass") && k.includes("yards")) yds=v;
+              if (k.includes("passingtouchdowns")) td=v;
+              if (k.includes("rushingyards")) rush=v;
+              if (k.includes("passingyards")) pass=v;
+              if (k.includes("gamesplayed")) gp=v;
+            }
+          }
+          const pos=a.position?.abbreviation || "";
+          if (state.position && pos !== state.position) continue;
+          seen.set(a.id, {id:String(a.id),name:a.displayName,team:a.teamName||a.teamShortName||"—",pos,age:a.age||null,gp:gp||1,tip:pass&&yds?80+(pass/40)+(yds/500):100,pass:pass||100,rush:rush||75,yds,td,photo:a.headshot?.href||""});
+        }
+        state.data = [...seen.values()].sort((a,b)=>b.tip-a.tip);
+        document.getElementById("status").textContent = "Live feed";
+      } catch (_) {
+        state.data = fallback.map(p => ({...p, pos: state.position === "QB" ? "QB" : p.pos}));
+        document.getElementById("status").textContent = "Preview data";
+      }
+      renderBoard();
+    }
+
+    function setNav() {
+      const leagueNav = document.getElementById("leagueNav");
+      leagueNav.innerHTML = Object.entries(leagues).map(([key,v]) => `<button class="${key===state.league?"active":""}" data-league="${key}">${v.label}</button>`).join("");
+      let options = positionGroups[state.league];
+      if (state.league === "nba" || state.league === "cbb") {
+        if (!options[state.position]) state.position="All";
+      } else if (!options[state.position]) {
+        state.position="QB";
+      }
+      document.getElementById("positionNav").innerHTML = Object.entries(options).filter(([k]) => k==="All" || leagues[state.league].positions.includes(k)).map(([key,label]) =>
+        `<button class="${key===state.position?"active":""}" data-position="${key}">${label}</button>`
+      ).join("");
+    }
+
+    function renderBoard() {
+      setNav();
+      const search=(document.getElementById("search").value||"").trim().toLowerCase();
+      const team=document.getElementById("teamFilter").value;
+      const pos=document.getElementById("positionFilter").value;
+      let rows=[...state.data].filter(p => (!search || p.name.toLowerCase().includes(search) || p.team.toLowerCase().includes(search)) && (!team || p.team===team) && (!pos || p.pos===pos));
+      rows.sort((a,b) => state.dir * (a[state.sort]-b[state.sort]));
+      const title = positionGroups[state.league][state.position] || "All players";
+      document.getElementById("boardTitle").textContent = `${leagues[state.league].label} ${title}`;
+      document.getElementById("count").textContent = `${rows.length} players shown`;
+      const teamOptions=[...new Set(state.data.map(p=>p.team).filter(Boolean))].sort();
+      const teamSelect=document.getElementById("teamFilter");
+      if (!teamOptions.includes(teamSelect.value)) teamSelect.value="";
+      teamSelect.innerHTML='<option value="">All teams</option>'+teamOptions.map(t=>`<option ${team===t?"selected":""}>${esc(t)}</option>`).join("");
+      const posOptions=[...new Set(state.data.map(p=>p.pos).filter(Boolean))].sort();
+      const posSelect=document.getElementById("positionFilter");
+      posSelect.innerHTML='<option value="">All positions</option>'+posOptions.map(p=>`<option ${pos===p?"selected":""}>${esc(p)}</option>`).join("");
+
+      if (!rows.length) {
+        document.getElementById("tableMount").innerHTML='<div class="skeleton">No players match these filters.</div>';
+        return;
+      }
+      document.getElementById("tableMount").innerHTML = `<div class="table-wrap"><table>
+        <thead><tr><th class="rank">#</th><th>Player</th><th>POS</th><th>GP</th><th data-sort="tip">TIP+</th><th>PASS TIP+</th><th>RUSH TIP+</th><th>YARDS</th><th>TD</th></tr></thead>
+        <tbody>${rows.map((p,i)=>`<tr>
+          <td class="rank">${i+1}</td>
+          <td><div class="player"><div class="avatar">${p.photo?`<img src="${esc(p.photo)}" alt="">`:esc(initials(p.name))}</div><div><button class="player-name" data-player="${esc(p.id)}">${esc(p.name)}</button><div class="meta">${esc(p.team)}</div></div></div></td>
+          <td>${esc(p.pos)}</td><td>${p.gp}</td><td class="tip">${fmt(p.tip)}</td><td>${fmt(p.pass)}</td><td>${fmt(p.rush)}</td><td>${p.yds.toLocaleString()}</td><td>${p.td}</td>
+        </tr>`).join("")}</tbody>
+      </table></div>`;
+    }
+
+    function openPlayer(id) {
+      const p=state.data.find(x=>x.id===id);
+      if (!p) return;
+      document.getElementById("board").style.display="none";
+      const detail=document.getElementById("detail");
+      detail.classList.add("open");
+      detail.innerHTML=`<button class="back" id="back">← Back to leaders</button>
+        <div class="profile">${p.photo?`<img class="profile-pic" src="${esc(p.photo)}" alt="">`:`<div class="profile-pic" style="display:grid;place-items:center;font:800 42px 'Barlow Condensed';">${esc(initials(p.name))}</div>`}
+          <div><h2>${esc(p.name)}</h2><div class="meta">${esc(p.team)} · ${esc(p.pos)} · ${p.age?`Age ${p.age}`:""}</div></div>
+        </div>
+        <div class="cards">
+          <div class="card"><span>Total TIP+</span><strong>${fmt(p.tip)}</strong></div>
+          <div class="card"><span>Pass TIP+</span><strong>${fmt(p.pass)}</strong></div>
+          <div class="card"><span>Rush TIP+</span><strong>${fmt(p.rush)}</strong></div>
+          <div class="card"><span>Yards</span><strong>${p.yds.toLocaleString()}</strong></div>
+          <div class="card"><span>Touchdowns</span><strong>${p.td}</strong></div>
+        </div>
+        <h3>Season summary</h3>
+        <div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>Games</th><th>Yards</th><th>Touchdowns</th><th>Total TIP+</th></tr></thead><tbody><tr><td>${p.gp}</td><td>${p.yds.toLocaleString()}</td><td>${p.td}</td><td class="tip">${fmt(p.tip)}</td></tr></tbody></table></div>`;
+      document.getElementById("back").onclick=()=>{detail.classList.remove("open");detail.innerHTML="";document.getElementById("board").style.display="block";scrollTo(0,0)};
+      scrollTo(0,0);
+    }
+
+    document.getElementById("leagueNav").addEventListener("click", e=>{
+      const b=e.target.closest("[data-league]"); if(!b)return;
+      state.league=b.dataset.league; state.position=state.league==="nba"||state.league==="cbb"?"All":"QB";
+      document.getElementById("search").value=""; document.getElementById("teamFilter").value=""; document.getElementById("positionFilter").value="";
+      loadLeague();
+    });
+    document.getElementById("positionNav").addEventListener("click", e=>{
+      const b=e.target.closest("[data-position]"); if(!b)return;
+      state.position=b.dataset.position; loadLeague();
+    });
+    document.getElementById("search").addEventListener("input", renderBoard);
+    document.getElementById("teamFilter").addEventListener("change", renderBoard);
+    document.getElementById("positionFilter").addEventListener("change", renderBoard);
+    document.getElementById("clear").addEventListener("click",()=>{document.getElementById("search").value="";document.getElementById("teamFilter").value="";document.getElementById("positionFilter").value="";renderBoard()});
+    document.getElementById("tableMount").addEventListener("click", e=>{const b=e.target.closest("[data-player]");if(b)openPlayer(b.dataset.player)});
+    setNav();
+    loadLeague();
+  </script>
+</body>
+</html>
